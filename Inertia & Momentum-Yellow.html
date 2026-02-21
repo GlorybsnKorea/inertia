@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maneuvering Using Inertia &amp; Momentum</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B1622;--card:#162438;--border:#1E3350;--accent:#00D2FF;--gold:#FFB800;--red:#FF4757;--green:#27AE60;--orange:#FF6B35;--teal:#4ECDC4;--text:#E8EEF4;--dim:#7A8FA6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.hero{min-height:38vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:2rem 1.5rem;background:linear-gradient(180deg,#0B1622,#0D2137,#0F2B4A);text-align:center;position:relative}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--accent),var(--gold),var(--accent),transparent)}
+.htag{font-family:'JetBrains Mono',monospace;font-size:.63rem;letter-spacing:5px;text-transform:uppercase;color:var(--accent);margin-bottom:.5rem;opacity:0;animation:fi .6s ease forwards .2s}
+.hero h1{font-size:clamp(1.4rem,3.5vw,2.3rem);font-weight:800;background:linear-gradient(135deg,#fff 30%,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.7rem;opacity:0;animation:fi .6s ease forwards .3s}
+.hdesc{max-width:700px;font-size:.8rem;color:var(--dim);opacity:0;animation:fi .6s ease forwards .5s;line-height:1.7}
+.hdesc em{color:var(--accent);font-style:normal;font-weight:600}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.nav{position:sticky;top:0;z-index:50;background:rgba(11,22,34,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:.45rem 1rem;display:flex;justify-content:center;gap:.3rem;flex-wrap:wrap}
+.nav a{font-size:.6rem;font-weight:600;color:var(--dim);text-decoration:none;padding:.25rem .55rem;border-radius:5px;border:1px solid transparent;transition:all .2s;white-space:nowrap}
+.nav a:hover{border-color:var(--accent);color:var(--accent)}
+.sec{max-width:960px;margin:0 auto;padding:1.5rem 1.5rem;scroll-margin-top:2.8rem}
+.sh{background:linear-gradient(135deg,var(--card),#1A2D45);border:1px solid var(--border);border-radius:10px;padding:.9rem 1.1rem;margin-bottom:1rem}
+.sh-tag{font-family:'JetBrains Mono',monospace;font-size:.48rem;letter-spacing:3px;text-transform:uppercase;color:var(--accent)}
+.sh h2{font-size:1.05rem;font-weight:800;margin-top:.15rem}
+.sh p{font-size:.75rem;color:var(--dim);margin-top:.25rem;line-height:1.6}
+.stg{background:linear-gradient(180deg,#071220,#0C2545);border-radius:10px;border:1px solid var(--border);overflow:hidden;margin-bottom:.7rem}
+.stg-top{display:flex;justify-content:space-between;align-items:center;padding:.4rem .7rem;border-bottom:1px solid rgba(255,255,255,.04);flex-wrap:wrap;gap:.3rem}
+.stg-title{font-family:'JetBrains Mono',monospace;font-size:.5rem;color:var(--dim);letter-spacing:2px}
+.stg-ctrls{display:flex;gap:.25rem;align-items:center;flex-wrap:wrap}
+.pbtn{font-size:.6rem;font-weight:600;padding:.22rem .6rem;border-radius:5px;border:none;background:linear-gradient(135deg,var(--orange),#FF8F5E);color:#fff;cursor:pointer}
+.pbtn:hover{transform:scale(1.04)}
+.sbtn{font-family:'JetBrains Mono',monospace;font-size:.52rem;padding:.18rem .4rem;border-radius:4px;border:1px solid var(--border);background:var(--card);color:var(--dim);cursor:pointer;transition:all .15s}
+.sbtn:hover,.sbtn.on{border-color:var(--accent);color:var(--accent)}.sbtn.on{background:var(--accent);color:var(--bg)}
+.cvs-clip{position:relative;overflow:hidden}
+.cvs{position:relative}
+.cvs svg.vessel{position:absolute;z-index:3;overflow:visible;transition:left 1.6s cubic-bezier(.22,.61,.36,1),top 1.6s cubic-bezier(.22,.61,.36,1)}
+.vlbl{position:absolute;z-index:8;pointer-events:none;transition:left 1.6s cubic-bezier(.22,.61,.36,1),top 1.6s cubic-bezier(.22,.61,.36,1),opacity .4s;font-family:'JetBrains Mono',monospace;background:rgba(0,0,0,.75);border:1px solid var(--border);border-radius:6px;padding:.3rem .5rem;backdrop-filter:blur(6px);white-space:nowrap;min-width:120px}
+.vlbl-row{display:flex;gap:.5rem;align-items:center;line-height:1.4}
+.vlbl .lk{font-size:.45rem;color:var(--gold)}.vlbl .lv{font-size:.55rem;font-weight:700;color:var(--gold)}.vlbl .lv.hi{color:var(--gold)}.vlbl .lv.sp{font-size:.65rem}
+.vlbl-line{border-top:1px solid rgba(255,255,255,.08);margin:.15rem 0}
+.hud{position:absolute;padding:.3rem .6rem;background:rgba(0,0,0,.6);border:1px solid var(--border);border-radius:7px;backdrop-filter:blur(6px);font-family:'JetBrains Mono',monospace;font-size:.5rem;z-index:10}
+.hud-l{top:6px;left:6px}.hud-r{top:6px;right:6px;text-align:center}
+.hud .v{font-size:1.1rem;font-weight:700}.hud .u{color:var(--dim);font-size:.4rem;letter-spacing:1px}
+.pier-bar{position:absolute;z-index:4;background:linear-gradient(180deg,#5C4A3A,#4A3728)}
+.pier-edge{position:absolute;z-index:4;height:4px}
+.pier-edge span{display:inline-block;width:18px;height:4px;background:#FFD700;opacity:.5;margin-right:10px;border-radius:1px}
+.pier-lbl{position:absolute;font-family:'JetBrains Mono',monospace;font-size:.58rem;color:#9B8B7E;letter-spacing:2px;font-weight:600;z-index:5}
+.sds{display:grid;gap:.4rem}
+.sd{background:var(--card);border:1px solid var(--border);border-radius:7px;padding:.5rem .8rem;display:grid;grid-template-columns:24px 1fr;gap:.5rem;align-items:start;cursor:pointer;transition:all .15s}
+.sd:hover{border-color:rgba(0,210,255,.25)}.sd.on{border-color:var(--accent);box-shadow:0 0 10px rgba(0,210,255,.08)}
+.sd-n{font-family:'JetBrains Mono',monospace;font-size:.46rem;font-weight:700;width:20px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid var(--accent);color:var(--accent);flex-shrink:0;margin-top:.08rem}
+.sd.on .sd-n{background:var(--accent);color:var(--bg)}
+.sd h4{font-size:.7rem;font-weight:700;margin-bottom:.12rem}
+.sd-g{display:flex;gap:.5rem;flex-wrap:wrap;font-size:.55rem}
+.sd-g span{color:var(--dim)}.sd-g b{color:var(--text);margin-left:.1rem}
+.sd-note{font-size:.55rem;color:var(--gold);margin-top:.1rem}
+.warn,.noteb{border-radius:8px;padding:.55rem .8rem;margin-top:.5rem;font-size:.68rem}
+.warn{background:rgba(255,71,87,.07);border:1px solid rgba(255,71,87,.25)}
+.warn h4{font-family:'JetBrains Mono',monospace;font-size:.5rem;color:var(--red);letter-spacing:2px;margin-bottom:.15rem}
+.warn p,.noteb p{color:var(--dim);line-height:1.5}
+.noteb{background:rgba(0,210,255,.05);border:1px solid rgba(0,210,255,.2)}
+.noteb h4{font-family:'JetBrains Mono',monospace;font-size:.5rem;color:var(--accent);letter-spacing:2px;margin-bottom:.15rem}
+.footer{text-align:center;padding:1rem;color:var(--dim);font-size:.6rem;border-top:1px solid var(--border)}.footer a{color:var(--accent);text-decoration:none}
+@media(max-width:600px){.sd-g{flex-direction:column;gap:.12rem}.hud .v{font-size:.9rem}.vlbl{min-width:90px}.vlbl .lv{font-size:.48rem}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="htag">Tugboat Maneuvering — Chapter 7</div>
+  <h1>Maneuvering Using Vessel<br>Inertia &amp; Forward Momentum</h1>
+  <p class="hdesc">Due to the tugboat's <em>specialized hull shape and propulsion system</em>, vessel behavior differs greatly from conventional ships. This guide covers techniques for utilizing <em>inertia and momentum</em> — from deceleration to course changes and berthing.</p>
+</header>
+
+<nav class="nav">
+  <a href="#s1">7-1 Basic Ops</a>
+  <a href="#s2">7-2 Course Change</a>
+  <a href="#s3">7-3 Port Turn</a>
+  <a href="#s4">7-4 Port Berthing</a>
+  <a href="#s5">7-5 Stbd Berthing</a>
+</nav>
+
+<!-- S1 -->
+<div class="sec" id="s1">
+  <div class="sh"><div class="sh-tag">Page 7-1</div><h2>1. Basic Operations — Deceleration &amp; Stop</h2><p>Full Ahead → Half Ahead → Neutral with RPM increase for braking. Kort Nozzle + Z-Peller braking effect.</p></div>
+  <div class="stg"><div class="stg-top"><span class="stg-title">Deceleration Sequence</span><div class="stg-ctrls"><span id="sb1"></span><button class="pbtn" onclick="play(1)">▶ Play</button></div></div><div class="cvs-clip" style="height:240px"><div class="cvs" id="cv1" style="height:240px"><div class="hud hud-l"><div class="u">PHASE</div><div class="v" id="n1" style="font-size:.7rem">—</div></div><div class="hud hud-r"><div class="u">SPEED</div><div class="v" id="s1v">10.0</div><div class="u">KNOTS</div></div></div></div></div>
+  <div class="sds" id="sd1"></div>
+  <div class="noteb"><h4>⚓ KORT NOZZLE + Z-PELLER SYSTEM</h4><p>At <strong>3+ Knots</strong> forward/astern, raising both RPMs at NEUTRAL lever → propeller thrust creates <strong>BRAKING effect</strong> → vessel stops rapidly.</p></div>
+</div>
+<!-- S2 -->
+<div class="sec" id="s2">
+  <div class="sh"><div class="sh-tag">Page 7-2</div><h2>2. Port/Starboard Course Change Using Forward Momentum</h2><p>Differential RPM: Higher port RPM → port turn; higher stbd RPM → stbd turn. Steering at neutral.</p></div>
+  <div class="stg"><div class="stg-top"><span class="stg-title">Course Change</span><div class="stg-ctrls"><span id="sb2"></span><button class="pbtn" onclick="play(2)">▶ Play</button></div></div><div class="cvs-clip" style="height:270px"><div class="cvs" id="cv2" style="height:270px"><div class="hud hud-l"><div class="u">STEP</div><div class="v" id="n2" style="font-size:.7rem">—</div></div><div class="hud hud-r"><div class="u">SPEED</div><div class="v" id="s2v">10.0</div><div class="u">KNOTS</div></div></div></div></div>
+  <div class="sds" id="sd2"></div>
+  <div class="warn"><h4>⚠ CRITICAL WARNING</h4><p>Above <strong>5 Knots</strong>: Reduce both RPMs FIRST, then steering to neutral. Sudden NEUTRAL → <strong>severe vibration → SYSTEM FAILURE</strong>.</p></div>
+</div>
+<!-- S3 -->
+<div class="sec" id="s3">
+  <div class="sh"><div class="sh-tag">Page 7-3</div><h2>3. Port Turn Using Forward Momentum</h2><p>Gradual port turn by slightly increasing port engine RPM while coasting on momentum.</p></div>
+  <div class="stg"><div class="stg-top"><span class="stg-title">Port Turn</span><div class="stg-ctrls"><span id="sb3"></span><button class="pbtn" onclick="play(3)">▶ Play</button></div></div><div class="cvs-clip" style="height:380px"><div class="cvs" id="cv3" style="height:380px"><div class="hud hud-l"><div class="u">STEP</div><div class="v" id="n3" style="font-size:.7rem">—</div></div><div class="hud hud-r"><div class="u">SPEED</div><div class="v" id="s3v">10.0</div><div class="u">KNOTS</div></div></div></div></div>
+  <div class="sds" id="sd3"></div>
+  <div class="warn"><h4>⚠ CRITICAL WARNING</h4><p>Above <strong>5 Knots</strong>: Reduce RPMs FIRST, then steering neutral.</p></div>
+</div>
+<!-- S4 -->
+<div class="sec" id="s4">
+  <div class="sh"><div class="sh-tag">Page 7-4</div><h2>4. Port Turn Berthing — Starboard Side Alongside</h2><p>Forward momentum drives a wide port turn arc ~180°. Vessel berths stbd-side-to with astern braking.</p></div>
+  <div class="stg"><div class="stg-top"><span class="stg-title">Port Turn → Stbd Side Berthing</span><div class="stg-ctrls"><span id="sb4"></span><button class="pbtn" onclick="play(4)">▶ Play</button></div></div>
+    <div class="cvs-clip" style="height:520px"><div class="cvs" id="cv4" style="height:520px">
+      <div class="pier-bar" style="top:0;left:18%;right:2%;height:24px;border:2px solid #7B6B5E;border-top:none;border-radius:0 0 5px 5px"></div>
+      <div class="pier-edge" style="top:24px;left:18%;right:2%"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="pier-lbl" style="top:32px;left:48%;transform:translateX(-50%)">PIER — QUAY WALL</div>
+      <div class="hud hud-l" style="top:48px"><div class="u">STEP</div><div class="v" id="n4" style="font-size:.7rem">—</div></div>
+      <div class="hud hud-r" style="top:48px"><div class="u">SPEED</div><div class="v" id="s4v">10.0</div><div class="u">KNOTS</div></div>
+    </div></div>
+  </div>
+  <div class="sds" id="sd4"></div>
+</div>
+<!-- S5 -->
+<div class="sec" id="s5">
+  <div class="sh"><div class="sh-tag">Page 7-5</div><h2>5. Starboard Turn Berthing — Port Side Alongside</h2><p>Forward momentum drives a wide stbd turn arc ~180°. Vessel berths port-side-to with astern braking.</p></div>
+  <div class="stg"><div class="stg-top"><span class="stg-title">Stbd Turn → Port Side Berthing</span><div class="stg-ctrls"><span id="sb5"></span><button class="pbtn" onclick="play(5)">▶ Play</button></div></div>
+    <div class="cvs-clip" style="height:520px"><div class="cvs" id="cv5" style="height:520px">
+      <div class="pier-bar" style="bottom:0;left:18%;right:2%;height:24px;border:2px solid #7B6B5E;border-bottom:none;border-radius:5px 5px 0 0"></div>
+      <div class="pier-edge" style="bottom:24px;left:18%;right:2%"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="pier-lbl" style="bottom:32px;left:48%;transform:translateX(-50%)">PIER — QUAY WALL</div>
+      <div class="hud hud-l"><div class="u">STEP</div><div class="v" id="n5" style="font-size:.7rem">—</div></div>
+      <div class="hud hud-r"><div class="u">SPEED</div><div class="v" id="s5v">10.0</div><div class="u">KNOTS</div></div>
+    </div></div>
+  </div>
+  <div class="sds" id="sd5"></div>
+</div>
+
+<footer class="footer"><p>Maneuvering Using Inertia &amp; Momentum — Pages 7-1 ~ 7-5</p><p style="margin-top:.2rem">Copyright by Glory Lee | <a href="https://blog.naver.com/glory5239">blog.naver.com/glory5239</a></p></footer>
+
+<script>
+// =====================================================
+// Vessel SVG with water spray groups for each propeller
+// Bird's eye view: Bow RIGHT → Port=TOP(cy=30), Stbd=BOTTOM(cy=70)
+// Port lateral = UP (↑outboard), Stbd lateral = DOWN (↓outboard)
+// =====================================================
+function mkV(id){
+  // Generate spray line elements for a propeller
+  // dir: 'aft'(-x), 'fwd'(+x), 'down'(+y), 'up'(-y)
+  function sprayG(prefix, propCx, propCy){
+    return `
+    <!-- Aft spray (thrust blows backward) -->
+    <g id="${prefix}aft_${id}" opacity="0">
+      <ellipse cx="${propCx-22}" cy="${propCy}" rx="14" ry="8" fill="#00D2FF" opacity=".2"/>
+      <line x1="${propCx-10}" y1="${propCy-5}" x2="${propCx-40}" y2="${propCy-9}" stroke="#00D2FF" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>
+      <line x1="${propCx-10}" y1="${propCy}" x2="${propCx-45}" y2="${propCy}" stroke="#00D2FF" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+      <line x1="${propCx-10}" y1="${propCy+5}" x2="${propCx-40}" y2="${propCy+9}" stroke="#00D2FF" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>
+      <circle class="drp" cx="${propCx-38}" cy="${propCy-11}" r="1.5" fill="#00D2FF" opacity=".5"/>
+      <circle class="drp" cx="${propCx-46}" cy="${propCy+2}" r="2" fill="#00D2FF" opacity=".4"/>
+      <circle class="drp" cx="${propCx-36}" cy="${propCy+12}" r="1.5" fill="#00D2FF" opacity=".5"/>
+      <circle class="drp" cx="${propCx-52}" cy="${propCy-4}" r="1.2" fill="#00D2FF" opacity=".3"/>
+      <circle class="drp" cx="${propCx-48}" cy="${propCy+8}" r="1.3" fill="#00D2FF" opacity=".3"/>
+    </g>
+    <!-- Lateral down spray (port-side, thrust blows downward/port) -->
+    <g id="${prefix}down_${id}" opacity="0">
+      <ellipse cx="${propCx}" cy="${propCy+22}" rx="8" ry="14" fill="#FFB800" opacity=".2"/>
+      <line x1="${propCx-5}" y1="${propCy+10}" x2="${propCx-9}" y2="${propCy+40}" stroke="#FFB800" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>
+      <line x1="${propCx}" y1="${propCy+10}" x2="${propCx}" y2="${propCy+45}" stroke="#FFB800" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+      <line x1="${propCx+5}" y1="${propCy+10}" x2="${propCx+9}" y2="${propCy+40}" stroke="#FFB800" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>
+      <circle class="drp" cx="${propCx-11}" cy="${propCy+38}" r="1.5" fill="#FFB800" opacity=".5"/>
+      <circle class="drp" cx="${propCx+2}" cy="${propCy+46}" r="2" fill="#FFB800" opacity=".4"/>
+      <circle class="drp" cx="${propCx+12}" cy="${propCy+36}" r="1.5" fill="#FFB800" opacity=".5"/>
+    </g>
+    <!-- Lateral up spray (stbd-side, thrust blows upward/stbd) -->
+    <g id="${prefix}up_${id}" opacity="0">
+      <ellipse cx="${propCx}" cy="${propCy-22}" rx="8" ry="14" fill="#FFB800" opacity=".2"/>
+      <line x1="${propCx-5}" y1="${propCy-10}" x2="${propCx-9}" y2="${propCy-40}" stroke="#FFB800" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>
+      <line x1="${propCx}" y1="${propCy-10}" x2="${propCx}" y2="${propCy-45}" stroke="#FFB800" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+      <line x1="${propCx+5}" y1="${propCy-10}" x2="${propCx+9}" y2="${propCy-40}" stroke="#FFB800" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>
+      <circle class="drp" cx="${propCx-11}" cy="${propCy-38}" r="1.5" fill="#FFB800" opacity=".5"/>
+      <circle class="drp" cx="${propCx+2}" cy="${propCy-46}" r="2" fill="#FFB800" opacity=".4"/>
+      <circle class="drp" cx="${propCx+12}" cy="${propCy-36}" r="1.5" fill="#FFB800" opacity=".5"/>
+    </g>
+    <!-- Forward spray (astern thrust blows forward) -->
+    <g id="${prefix}fwd_${id}" opacity="0">
+      <ellipse cx="${propCx+22}" cy="${propCy}" rx="14" ry="8" fill="#FF4757" opacity=".2"/>
+      <line x1="${propCx+10}" y1="${propCy-5}" x2="${propCx+40}" y2="${propCy-9}" stroke="#FF4757" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>
+      <line x1="${propCx+10}" y1="${propCy}" x2="${propCx+45}" y2="${propCy}" stroke="#FF4757" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+      <line x1="${propCx+10}" y1="${propCy+5}" x2="${propCx+40}" y2="${propCy+9}" stroke="#FF4757" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>
+      <circle class="drp" cx="${propCx+38}" cy="${propCy-11}" r="1.5" fill="#FF4757" opacity=".5"/>
+      <circle class="drp" cx="${propCx+46}" cy="${propCy+2}" r="2" fill="#FF4757" opacity=".4"/>
+      <circle class="drp" cx="${propCx+36}" cy="${propCy+12}" r="1.5" fill="#FF4757" opacity=".5"/>
+    </g>`;
+  }
+
+return `<svg class="vessel" id="v${id}" viewBox="-80 -55 280 210" width="165" height="124" style="overflow:visible">
+<defs>
+  <linearGradient id="hg${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#283848"/><stop offset="100%" stop-color="#34556B"/></linearGradient>
+</defs>
+<g id="rg${id}" style="transform-origin:78px 50px;transition:transform 1.6s cubic-bezier(.22,.61,.36,1)">
+
+<!-- SPRAY GROUPS — behind hull -->
+${sprayG('sP',3,30)}
+${sprayG('sS',3,70)}
+
+<!-- Hull -->
+<path d="M8 20 L120 18 Q148 26 155 50 Q148 74 120 82 L8 80 Q0 80 0 72 L0 28 Q0 20 8 20Z" fill="url(#hg${id})" stroke="#5D8DAA" stroke-width="1.4"/>
+<line x1="3" y1="24" x2="3" y2="76" stroke="#5D8DAA" stroke-width="1" stroke-dasharray="3 2" opacity=".4"/>
+<rect x="95" y="32" width="32" height="36" rx="4" fill="#3B5C72" stroke="#5D8DAA" stroke-width=".6"/>
+<rect x="120" y="36" width="5" height="8" rx="1" fill="#FFD700" opacity=".4"/>
+<rect x="120" y="46" width="5" height="8" rx="1" fill="#FFD700" opacity=".4"/>
+<rect x="120" y="56" width="5" height="8" rx="1" fill="#FFD700" opacity=".4"/>
+<rect x="105" y="38" width="12" height="24" rx="3" fill="#34506A" stroke="#5D8DAA" stroke-width=".4"/>
+<rect x="20" y="32" width="50" height="36" rx="3" fill="#2B4255" stroke="#4A7A95" stroke-width=".4"/>
+<circle cx="40" cy="50" r="5" fill="none" stroke="#5D8DAA" stroke-width="1.2"/>
+<circle cx="40" cy="50" r="1.8" fill="#5D8DAA"/>
+
+<!-- Propellers -->
+<circle cx="3" cy="30" r="9" fill="none" stroke="#00D2FF" stroke-width="1.8" opacity=".5" id="pP${id}" stroke-dasharray="5 3"/>
+<circle cx="3" cy="70" r="9" fill="none" stroke="#00D2FF" stroke-width="1.8" opacity=".5" id="pS${id}" stroke-dasharray="5 3"/>
+<circle cx="3" cy="30" r="3" fill="#1A3A50" stroke="#00D2FF" stroke-width="1" opacity=".5"/>
+<circle cx="3" cy="70" r="3" fill="#1A3A50" stroke="#00D2FF" stroke-width="1" opacity=".5"/>
+<text x="3" y="14" text-anchor="middle" fill="#FF6B6B" font-size="8" font-family="JetBrains Mono,monospace" font-weight="700">P</text>
+<text x="3" y="93" text-anchor="middle" fill="#5BFF7F" font-size="8" font-family="JetBrains Mono,monospace" font-weight="700">S</text>
+<circle cx="153" cy="50" r="3.5" fill="#00D2FF" opacity=".5"/>
+</g></svg>`;
+}
+
+const D={
+1:[
+  {t:'Full Ahead',P:'AH 90',S:'AH 90',H:'0°',rP:700,rS:700,spd:10,x:10,y:50,r:0,lp:'below'},
+  {t:'Half Ahead',P:'AH 45',S:'AH 45',H:'0°',rP:500,rS:500,spd:6,x:44,y:50,r:0,lp:'below'},
+  {t:'Neutral — Braking',P:'0',S:'0',H:'0°',rP:700,rS:700,spd:0,x:78,y:50,r:0,lp:'below',note:'RPM 700 at neutral → BRAKING → Stop'}
+],
+2:[
+  {t:'Full Ahead',P:'AH 90',S:'AH 90',H:'0°',rP:700,rS:700,spd:10,x:10,y:50,r:0,lp:'below'},
+  {t:'Reduce RPM, Steer Neutral',P:'0',S:'0',H:'0°',rP:400,rS:400,spd:7,x:32,y:50,r:0,lp:'below'},
+  {t:'Port Turn',P:'0',S:'0',H:'0°',rP:550,rS:400,spd:5,x:58,y:34,r:-18,lp:'above'},
+  {t:'Stbd Turn',P:'0',S:'0',H:'0°',rP:400,rS:525,spd:3,x:80,y:66,r:16,lp:'below'}
+],
+3:[
+  {t:'Full Ahead',P:'AH 90',S:'AH 90',H:'0°',rP:700,rS:700,spd:10,x:10,y:80,r:0,lp:'above'},
+  {t:'Reduce RPM',P:'0',S:'0',H:'0°',rP:400,rS:400,spd:7,x:26,y:76,r:-3,lp:'above'},
+  {t:'Port RPM Up',P:'0',S:'0',H:'0°',rP:450,rS:400,spd:5,x:44,y:64,r:-16,lp:'above'},
+  {t:'Continue Turn',P:'0',S:'0',H:'0°',rP:420,rS:400,spd:3,x:62,y:48,r:-30,lp:'above'},
+  {t:'Maintain Turn',P:'0',S:'0',H:'0°',rP:450,rS:400,spd:2,x:78,y:30,r:-44,lp:'above'}
+],
+4:[
+  {t:'Full Ahead',P:'AH 90',S:'AH 90',H:'0°',rP:700,rS:700,spd:10,x:6,y:88,r:0,lp:'above'},
+  {t:'Coast',P:'0',S:'0',H:'0°',rP:400,rS:400,spd:7,x:20,y:84,r:0,lp:'above'},
+  {t:'Begin Port Turn',P:'0',S:'0',H:'0°',rP:450,rS:400,spd:5,x:36,y:74,r:-20,lp:'above'},
+  {t:'Widen Arc',P:'0',S:'0',H:'0°',rP:430,rS:400,spd:3,x:52,y:58,r:-50,lp:'above'},
+  {t:'Continue Rotation',P:'0',S:'0',H:'0°',rP:420,rS:400,spd:2,x:62,y:42,r:-90,lp:'above'},
+  {t:'Nearly Parallel',P:'0',S:'0',H:'0°',rP:415,rS:400,spd:1,x:66,y:26,r:-140,lp:'below'},
+  {t:'Alongside',P:'0',S:'0',H:'0°',rP:400,rS:400,spd:0.5,x:62,y:18,r:-170,lp:'below'},
+  {t:'Berthed — Full Stop',P:'AS 20~30',S:'AS 20~30',H:'0°',rP:400,rS:400,spd:0,x:55,y:14,r:-180,lp:'below',note:'Stbd side alongside pier — fully rotated'}
+],
+5:[
+  {t:'Full Ahead',P:'AH 90',S:'AH 90',H:'0°',rP:700,rS:700,spd:10,x:6,y:12,r:0,lp:'below'},
+  {t:'Coast',P:'0',S:'0',H:'0°',rP:400,rS:400,spd:7,x:20,y:16,r:0,lp:'below'},
+  {t:'Begin Stbd Turn',P:'0',S:'0',H:'0°',rP:400,rS:450,spd:5,x:36,y:26,r:20,lp:'below'},
+  {t:'Widen Arc',P:'0',S:'0',H:'0°',rP:400,rS:430,spd:4,x:52,y:42,r:50,lp:'below'},
+  {t:'Continue Rotation',P:'0',S:'0',H:'0°',rP:400,rS:425,spd:3,x:62,y:58,r:90,lp:'below'},
+  {t:'Nearly Parallel',P:'0',S:'0',H:'0°',rP:400,rS:415,spd:1,x:66,y:74,r:140,lp:'above'},
+  {t:'Alongside',P:'0',S:'0',H:'0°',rP:400,rS:400,spd:0.5,x:62,y:82,r:170,lp:'above'},
+  {t:'Berthed — Full Stop',P:'AS 20~30',S:'AS 20~30',H:'0°',rP:400,rS:400,spd:0,x:55,y:86,r:180,lp:'above',note:'Port side alongside pier — fully rotated'}
+]};
+
+function spdC(s){return s>=8?'#FF6B35':s>=5?'#FFB800':s>=2?'#4ECDC4':'#27AE60'}
+function rpmN(v){return typeof v==='number'?v:parseInt(v)||450}
+const ST={};
+const VW=165,VH=124;
+
+function init(n){
+  const dd=D[n],cv=document.getElementById('cv'+n),sb=document.getElementById('sb'+n),sd=document.getElementById('sd'+n);
+  cv.insertAdjacentHTML('beforeend',mkV(n));
+  cv.insertAdjacentHTML('beforeend',`<div class="vlbl" id="lb${n}"></div>`);
+  dd.forEach((_,i)=>{const b=document.createElement('button');b.className='sbtn';b.textContent=i+1;b.onclick=()=>go(n,i);sb.appendChild(b)});
+  dd.forEach((s,i)=>{
+    sd.insertAdjacentHTML('beforeend',`<div class="sd" data-s="${n}" data-i="${i}" onclick="go(${n},${i})"><div class="sd-n">${i+1}</div><div><h4>${s.t}</h4><div class="sd-g"><span>P:<b>${s.P}</b></span><span>S:<b>${s.S}</b></span><span>H:<b>${s.H}</b></span><span>RPM P:<b style="color:${rpmN(s.rP)>400?'var(--gold)':'var(--text)'}">${s.rP}</b></span><span>RPM S:<b style="color:${rpmN(s.rS)>400?'var(--gold)':'var(--text)'}">${s.rS}</b></span><span>Speed:<b style="color:${spdC(s.spd)}">${s.spd} Kts</b></span></div>${s.note?`<div class="sd-note">💡 ${s.note}</div>`:''}</div></div>`);
+  });
+  ST[n]={cur:0,busy:false};
+  go(n,0,false);
+}
+
+function go(n,i,anim){
+  if(anim===undefined)anim=true;
+  const s=D[n][i];ST[n].cur=i;
+  const v=document.getElementById('v'+n);
+  const cv=document.getElementById('cv'+n);
+  const lb=document.getElementById('lb'+n);
+  const cw=cv.clientWidth,ch=cv.clientHeight;
+  const dur=anim?'1.6s':'.08s';
+  const vx=s.x/100*cw-VW/2, vy=s.y/100*ch-VH/2;
+  v.style.transition=`left ${dur} cubic-bezier(.22,.61,.36,1),top ${dur} cubic-bezier(.22,.61,.36,1)`;
+  v.style.left=vx+'px'; v.style.top=vy+'px';
+  document.getElementById('rg'+n).style.transform=`rotate(${s.r}deg)`;
+
+  // Floating label
+  lb.style.transition=`left ${dur} cubic-bezier(.22,.61,.36,1),top ${dur} cubic-bezier(.22,.61,.36,1),opacity .3s`;
+  const lbW=130;
+  let lbx=s.x/100*cw-lbW/2;
+  let lby=s.lp==='above'?vy-68:vy+VH+20;
+  lbx=Math.max(4,Math.min(lbx,cw-lbW-4));
+  lby=Math.max(2,Math.min(lby,ch-48));
+  lb.style.left=lbx+'px'; lb.style.top=lby+'px';
+  const rPhi=rpmN(s.rP)>400,rShi=rpmN(s.rS)>400;
+  lb.innerHTML=`<div class="vlbl-row"><span class="lk">P:</span><span class="lv">${s.P}</span><span style="width:6px"></span><span class="lk">S:</span><span class="lv">${s.S}</span></div><div class="vlbl-row"><span class="lk">STEER:</span><span class="lv">${s.H}</span></div><div class="vlbl-line"></div><div class="vlbl-row"><span class="lk">RPM P:</span><span class="lv${rPhi?' hi':''}">${s.rP}</span><span style="width:4px"></span><span class="lk">S:</span><span class="lv${rShi?' hi':''}">${s.rS}</span></div><div class="vlbl-row"><span class="lk">SPEED:</span><span class="lv sp" style="color:${spdC(s.spd)}">${s.spd} Kts</span></div>`;
+
+  updateSpray(n,s);
+
+  const ne=document.getElementById('n'+n),se=document.getElementById('s'+n+'v');
+  if(ne)ne.textContent=s.t;
+  if(se){aSpd(se,parseFloat(se.textContent),s.spd,anim?1400:50);se.style.color=spdC(s.spd)}
+  document.querySelectorAll(`#sb${n} .sbtn`).forEach((b,j)=>b.classList.toggle('on',j===i));
+  document.querySelectorAll(`.sd[data-s="${n}"]`).forEach((c,j)=>c.classList.toggle('on',j===i));
+}
+
+// =====================================================
+// Update spray visibility and scale for each propeller
+// Port prop (sP): at TOP (cy=30), Stbd prop (sS): at BOTTOM (cy=70)
+// Port lateral = UP (↑), Stbd lateral = DOWN (↓)
+// =====================================================
+function updateSpray(n,s){
+  const dirs=['aft','down','up','fwd'];
+  const props=['sP','sS'];
+  // Hide all sprays first
+  props.forEach(p=>dirs.forEach(d=>{
+    const g=document.getElementById(p+d+'_'+n);
+    if(g) g.setAttribute('opacity','0');
+  }));
+
+  const isAH=s.P.includes('AH'), isAS=s.P.includes('AS'), isN=s.P==='0';
+  const rP=rpmN(s.rP), rS=rpmN(s.rS);
+  const rpm=Math.max(rP,rS);
+  const sc=rpm/700; // 0~1 scale
+
+  if(isAH && s.spd>0){
+    // AHEAD — both props blow AFT (backward/left)
+    const intensity=sc;
+    showSpray(n,'sP','aft',intensity,'#00D2FF');
+    showSpray(n,'sS','aft',intensity,'#00D2FF');
+  }
+  else if(isAS){
+    // ASTERN — both props blow FWD (forward/right)
+    showSpray(n,'sP','fwd',sc*.7,'#FF4757');
+    showSpray(n,'sS','fwd',sc*.7,'#FF4757');
+  }
+  else if(isN){
+    if(s.spd===0 && rpm>=600){
+      // BRAKING at neutral — spray outward from both
+      // Port prop blows UP (port side), Stbd prop blows DOWN (stbd side)
+      showSpray(n,'sP','up',sc,'#FF4757');
+      showSpray(n,'sS','down',sc,'#FF4757');
+    }
+    else if(rP!==rS && s.spd>0){
+      // Differential RPM — higher side blows lateral (outward)
+      const diff=rP-rS;
+      if(diff>0){
+        // Port RPM higher → port prop blows UP → creates port turn
+        const ps=Math.min(Math.abs(diff)/100,.9);
+        showSpray(n,'sP','up',ps,'#FFB800');
+        if(rS>=400) showSpray(n,'sS','up',ps*.3,'#00D2FF');
+      } else {
+        // Stbd RPM higher → stbd prop blows DOWN → creates stbd turn
+        const ps=Math.min(Math.abs(diff)/100,.9);
+        showSpray(n,'sS','down',ps,'#FFB800');
+        if(rP>=400) showSpray(n,'sP','down',ps*.3,'#00D2FF');
+      }
+    }
+    else if(s.spd>0 && rpm>=400){
+      // Neutral, equal RPM, moving — small lateral wash both sides
+      showSpray(n,'sP','up',sc*.25,'#00D2FF');
+      showSpray(n,'sS','down',sc*.25,'#00D2FF');
+    }
+  }
+}
+
+function showSpray(n, prop, dir, intensity, color){
+  const g=document.getElementById(prop+dir+'_'+n);
+  if(!g) return;
+  const clamped=Math.max(0,Math.min(intensity,1));
+  g.setAttribute('opacity', (.3+clamped*.7).toFixed(2));
+  // Scale the spray group based on intensity
+  const scale=.4+clamped*.6;
+  // Find the propeller center for transform origin
+  const pcx=3, pcy=prop==='sP'?30:70;
+  g.setAttribute('transform',`translate(${pcx*(1-scale)},${pcy*(1-scale)}) scale(${scale.toFixed(2)})`);
+  // Recolor
+  g.querySelectorAll('line').forEach(l=>l.setAttribute('stroke',color));
+  g.querySelectorAll('ellipse').forEach(e=>e.setAttribute('fill',color));
+  g.querySelectorAll('circle.drp').forEach(c=>c.setAttribute('fill',color));
+}
+
+function aSpd(el,f,t,dur){const st=performance.now();(function k(now){const p=Math.min((now-st)/dur,1);el.textContent=(f+(t-f)*(1-Math.pow(1-p,3))).toFixed(1);if(p<1)requestAnimationFrame(k)})(performance.now())}
+async function play(n){const s=ST[n];if(s.busy)return;s.busy=true;go(n,0,false);await sl(400);for(let i=1;i<D[n].length;i++){await sl(1800);go(n,i,true)}s.busy=false}
+function sl(ms){return new Promise(r=>setTimeout(r,ms))}
+
+// Propeller spin
+let ang=0;
+(function spin(){ang+=2.5;for(let n=1;n<=5;n++){const pp=document.getElementById('pP'+n),ps=document.getElementById('pS'+n);if(pp){pp.setAttribute('stroke-dashoffset',ang);ps.setAttribute('stroke-dashoffset',-ang)}}requestAnimationFrame(spin)})();
+
+// Spray droplet animation — move droplets along spray direction
+let st=0;
+(function animDrops(){
+  st+=.08;
+  document.querySelectorAll('.drp').forEach(d=>{
+    // Small oscillation to simulate water particle movement
+    const ox=Math.sin(st*3+parseFloat(d.getAttribute('cx'))*.1)*1.5;
+    const oy=Math.cos(st*2.5+parseFloat(d.getAttribute('cy'))*.1)*1.5;
+    d.setAttribute('transform',`translate(${ox.toFixed(1)},${oy.toFixed(1)})`);
+    // Pulsing opacity
+    const baseOp=parseFloat(d.getAttribute('opacity'))||.4;
+    const parent=d.parentElement;
+    if(parent && parseFloat(parent.getAttribute('opacity'))>0){
+      const pulse=baseOp+Math.sin(st*4+parseFloat(d.getAttribute('cx')))*baseOp*.3;
+      d.style.opacity=Math.max(.1,pulse).toFixed(2);
+    }
+  });
+  requestAnimationFrame(animDrops);
+})();
+
+// Spray line pulse animation
+let lpt=0;
+(function animLines(){
+  lpt+=.04;
+  for(let n=1;n<=5;n++){
+    if(!ST[n])continue;
+    ['sP','sS'].forEach(prop=>{
+      ['aft','down','up','fwd'].forEach(dir=>{
+        const g=document.getElementById(prop+dir+'_'+n);
+        if(!g||parseFloat(g.getAttribute('opacity'))<=0)return;
+        // Pulse the elliptical wash
+        g.querySelectorAll('ellipse').forEach(e=>{
+          const brx=parseFloat(e.getAttribute('rx'));
+          const bry=parseFloat(e.getAttribute('ry'));
+          if(brx>2){
+            e.setAttribute('rx',(brx+Math.sin(lpt*3)*.8).toFixed(1));
+            e.setAttribute('ry',(bry+Math.cos(lpt*2.5)*.6).toFixed(1));
+          }
+        });
+      });
+    });
+  }
+  requestAnimationFrame(animLines);
+})();
+
+[1,2,3,4,5].forEach(init);
+window.addEventListener('resize',()=>{for(let n=1;n<=5;n++)go(n,ST[n].cur,false)});
+</script>
+</body>
+</html>
